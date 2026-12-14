@@ -119,6 +119,21 @@
     if (settings.quickActions) root.classList.add('neo-quick');
     if (settings.hideNavOnType) root.classList.add('neo-hide-nav-on-type');
 
+    // 同步内联关键开屏样式：不依赖 neo.css 缓存状态，首帧 0ms 生效并兜底压住原版红色 ST 弹窗
+    try {
+        var bootStyle = document.createElement('style');
+        bootStyle.id = 'tp-boot-style';
+        bootStyle.textContent =
+            'html.neo.tp-starting,html.neo.tp-starting body,html.neo.tp-starting #preloader{background:#13110f!important;backdrop-filter:none!important;}' +
+            'html.neo.tp-starting dialog:has(#loader.splash-screen),html.neo.tp-starting #loader.splash-screen{opacity:0!important;visibility:hidden!important;}' +
+            'html.neo.tp-starting dialog:has(#loader.splash-screen)::backdrop{background:transparent!important;backdrop-filter:none!important;}' +
+            '#tp-splash{position:fixed;inset:0;height:100vh;height:100dvh;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#13110f;color:#f4ddba;font:38px/1.15 Georgia,"Times New Roman",serif;letter-spacing:.035em;pointer-events:none;opacity:0;transition:opacity .35s ease-out;}' +
+            'html.neo.tp-starting #tp-splash{opacity:1;}' +
+            '#tp-splash img{width:112px;height:112px;border-radius:24%;outline:1px solid rgba(246,210,139,.26);outline-offset:-1px;box-shadow:0 0 44px rgba(226,160,91,.19);}' +
+            '#tp-splash::after{content:"";width:144px;height:2px;border-radius:2px;margin-top:9px;background:linear-gradient(90deg,transparent,#e2a05b 43%,#f6d28b 50%,#e2a05b 57%,transparent) center/70% 100% no-repeat #47311f;}';
+        document.head.appendChild(bootStyle);
+    } catch (e) { /* ignore */ }
+
     // The native loader removes #preloader when initialization finishes.
     var splash = document.createElement('div');
     splash.id = 'tp-splash';
@@ -143,8 +158,14 @@
         if (!document.body) return;
         if (!splash.isConnected) {
             observer.disconnect();
-            observer.observe(document.body, { childList: true });
+            observer.observe(document.body, { childList: true, subtree: true });
             document.body.appendChild(splash);
+        }
+        var nativeLogo = document.querySelector('#loader.splash-screen img.splash-logo');
+        if (nativeLogo && nativeLogo.getAttribute('data-tp-replaced') !== '1') {
+            nativeLogo.setAttribute('data-tp-replaced', '1');
+            nativeLogo.src = 'neo/assets/taproom-logo-256.png';
+            nativeLogo.alt = 'Taproom';
         }
         if (!preloader) preloader = document.getElementById('preloader');
         if (preloader && !preloader.isConnected) dismiss();
