@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Taproom">
+  <defs>
+    <linearGradient id="tp-ale" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F0BD80"/>
+      <stop offset="1" stop-color="#D9893F"/>
+    </linearGradient>
+  </defs>
+  <!-- 拱门形对话气泡：酒馆的门 × 对话 -->
+  <path fill="url(#tp-ale)" d="M4.5 28.5V15C4.5 8.65 9.65 3.5 16 3.5S27.5 8.65 27.5 15v8a5 5 0 0 1-5 5h-11L4.5 31z"/>
+  <!-- 字母 T：横梁 + 立柱，像酒馆龙头把手 -->
+  <rect x="10" y="11.2" width="12" height="3.4" rx="1.7" fill="#1B130B"/>
+  <rect x="14.3" y="11.2" width="3.4" height="11.8" rx="1.7" fill="#1B130B"/>
+</svg>

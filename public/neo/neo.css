@@ -1,0 +1,3004 @@
+/*
+ * Taproom 样式层
+ *
+ * 原则：
+ * 1. 所有规则都挂在 html.neo 之下，经典模式（html.neo-classic）完全不受影响。
+ * 2. 只改样式，不改原版 DOM 结构；插件依赖的 #chat > .mes 等结构保持原样。
+ * 3. Shared shell with bounded desktop panels.
+ * 4. 配色只在 html.neo.neo-theme 下覆盖酒馆主题变量；选“跟随酒馆主题”时组件改用原版变量。
+ */
+
+/* ------------------------------------------------------------------ */
+/* 0. 变量                                                             */
+/* ------------------------------------------------------------------ */
+
+html.neo {
+    --neo-offset: 0px;
+    --neo-inset: 0px;
+    --neo-header-h: 56px;
+    --neo-nav-h: 58px;
+    --neo-drawerhead-h: 52px;
+    --neo-safe-top: env(safe-area-inset-top, 0px);
+    --neo-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --neo-top: calc(var(--neo-header-h) + var(--neo-safe-top));
+    --neo-bottom: calc(var(--neo-nav-h) + var(--neo-safe-bottom));
+    --neo-sheet-top: calc(var(--neo-drawerhead-h) + var(--neo-safe-top));
+
+    --neo-radius-s: 8px;
+    --neo-radius: 12px;
+    --neo-radius-l: 18px;
+    --neo-ease: cubic-bezier(.2, .8, .2, 1);
+    --neo-font: "Inter", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+
+    /* 组件变量：默认跟随酒馆主题 */
+    --neo-bg: var(--SmartThemeBlurTintColor);
+    --neo-surface: var(--SmartThemeBlurTintColor);
+    --neo-surface-2: rgba(255, 255, 255, .06);
+    --neo-surface-3: rgba(255, 255, 255, .1);
+    --neo-border: var(--SmartThemeBorderColor);
+    --neo-text: var(--SmartThemeBodyColor);
+    --neo-muted: color-mix(in srgb, var(--SmartThemeBodyColor) 58%, transparent);
+    --neo-accent: var(--SmartThemeQuoteColor);
+    --neo-accent-weak: color-mix(in srgb, var(--SmartThemeQuoteColor) 16%, transparent);
+    --neo-on-accent: #111;
+    --neo-danger: #ff5a4f;
+    --neo-ok: #3ecf8e;
+    --neo-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+}
+
+/* Neo 配色：黑 / 橙 / 米白。ST 把主题变量写在 html 的行内样式上，所以要 !important。 */
+html.neo.neo-theme {
+    --neo-bg: #0e0e10;
+    --neo-surface: #16161a;
+    --neo-surface-2: #1d1d22;
+    --neo-surface-3: #26262c;
+    --neo-border: rgba(255, 255, 255, .07);
+    --neo-text: #ece7df;
+    --neo-muted: #8f8a82;
+    --neo-accent: #ff7a1a;
+    --neo-accent-weak: rgba(255, 122, 26, .14);
+
+    --SmartThemeBodyColor: #ece7df !important;
+    --SmartThemeEmColor: #b7b0a6 !important;
+    --SmartThemeUnderlineColor: #e9c9a8 !important;
+    --SmartThemeQuoteColor: #ffb067 !important;
+    --SmartThemeBlurTintColor: #16161a !important;
+    --SmartThemeChatTintColor: #0e0e10 !important;
+    --SmartThemeUserMesBlurTintColor: #1d1d22 !important;
+    --SmartThemeBotMesBlurTintColor: transparent !important;
+    --SmartThemeShadowColor: transparent !important;
+    --SmartThemeBorderColor: rgba(255, 255, 255, .08) !important;
+    --SmartThemeFastUIBGColor: #16161a !important;
+    color-scheme: dark;
+}
+
+html.neo.neo-theme body {
+    background: #0e0e10 !important;
+    background-image: none !important;
+}
+
+html.neo.neo-theme #bg1,
+html.neo.neo-theme #bg_custom {
+    opacity: .18;
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. 通用组件（桌面和手机都用）                                        */
+/* ------------------------------------------------------------------ */
+
+html.neo .neo-chrome,
+html.neo .neo-sheet {
+    font-family: var(--neo-font);
+    color: var(--neo-text);
+    -webkit-tap-highlight-color: transparent;
+    box-sizing: border-box;
+}
+
+html.neo .neo-chrome *,
+html.neo .neo-sheet * {
+    box-sizing: border-box;
+}
+
+html.neo .neo-chrome button,
+html.neo .neo-sheet button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+html.neo .neo-iconbtn {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--neo-muted);
+    font-size: 17px;
+    transition: background-color .15s, color .15s;
+}
+
+html.neo .neo-iconbtn:active,
+html.neo .neo-iconbtn:hover {
+    background: var(--neo-surface-2);
+    color: var(--neo-text);
+}
+
+html.neo .neo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--neo-danger);
+    flex: 0 0 auto;
+}
+
+html.neo .neo-dot.is-online {
+    background: var(--neo-ok);
+    box-shadow: 0 0 0 3px rgba(62, 207, 142, .16);
+}
+
+html.neo .neo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--neo-border);
+    background: var(--neo-surface-2);
+    color: var(--neo-text);
+    font-size: 13px;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+
+html.neo .neo-chip.is-selected {
+    background: var(--neo-accent-weak);
+    border-color: var(--neo-accent);
+    color: var(--neo-accent);
+}
+
+html.neo .neo-chip__caret {
+    font-size: 10px;
+    opacity: .6;
+}
+
+html.neo .neo-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+html.neo .neo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: var(--neo-radius);
+    background: var(--neo-accent) !important;
+    color: var(--neo-on-accent) !important;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+html.neo .neo-btn--ghost {
+    background: var(--neo-surface-2) !important;
+    color: var(--neo-text) !important;
+    border: 1px solid var(--neo-border) !important;
+    font-weight: 500;
+}
+
+html.neo .neo-btn:active {
+    transform: scale(.98);
+}
+
+html.neo .neo-input {
+    width: 100%;
+    min-height: 42px;
+    margin: 0;
+    padding: 0 14px;
+    border-radius: var(--neo-radius);
+    border: 1px solid var(--neo-border);
+    background: var(--neo-surface-2);
+    color: var(--neo-text);
+    font: 15px/1.4 var(--neo-font);
+    outline: none;
+    transition: border-color .15s;
+}
+
+html.neo .neo-input:focus {
+    border-color: var(--neo-accent);
+}
+
+html.neo .neo-input::placeholder {
+    color: var(--neo-muted);
+}
+
+html.neo .neo-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+html.neo .neo-row > .neo-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+html.neo .neo-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-check input {
+    margin: 0;
+    accent-color: var(--neo-accent);
+}
+
+html.neo .neo-section-title {
+    margin: 22px 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-section-title:first-child {
+    margin-top: 4px;
+}
+
+html.neo .neo-muted {
+    color: var(--neo-muted);
+    font-size: 13px;
+}
+
+html.neo .neo-about {
+    margin: 24px 4px 4px;
+    font-size: 12px;
+    color: var(--neo-muted);
+    text-align: center;
+}
+
+html.neo .neo-card {
+    padding: 14px;
+    border-radius: var(--neo-radius-l);
+    background: var(--neo-surface-2);
+    border: 1px solid var(--neo-border);
+}
+
+/* 列表 */
+html.neo .neo-list {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--neo-radius-l);
+    background: var(--neo-surface-2);
+    border: 1px solid var(--neo-border);
+    overflow: hidden;
+}
+
+html.neo .neo-list__group {
+    padding: 12px 14px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--neo-muted);
+    background: var(--neo-surface);
+}
+
+html.neo .neo-list__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    text-align: left;
+    border-top: 1px solid var(--neo-border) !important;
+    transition: background-color .12s;
+}
+
+html.neo .neo-list__item:first-child {
+    border-top: 0 !important;
+}
+
+html.neo .neo-list__item:active {
+    background: var(--neo-surface-3);
+}
+
+html.neo .neo-list__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+html.neo .neo-list__meta {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-list__check {
+    flex: 0 0 auto;
+    color: var(--neo-accent);
+    opacity: 0;
+}
+
+html.neo .neo-list__item.is-selected .neo-list__check {
+    opacity: 1;
+}
+
+html.neo .neo-list__item.is-selected .neo-list__label {
+    color: var(--neo-accent);
+    font-weight: 600;
+}
+
+/* 宫格 */
+html.neo .neo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+html.neo .neo-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 4px 12px;
+    border-radius: var(--neo-radius);
+    background: var(--neo-surface-2);
+    border: 1px solid var(--neo-border) !important;
+    transition: background-color .12s, transform .12s;
+}
+
+html.neo .neo-tile:active {
+    background: var(--neo-surface-3);
+    transform: scale(.97);
+}
+
+html.neo .neo-tile__icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--neo-accent-weak);
+    color: var(--neo-accent);
+    font-size: 16px;
+}
+
+html.neo .neo-tile__label {
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* 开关 */
+html.neo .neo-list--settings {
+    gap: 0;
+}
+
+html.neo .neo-setting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-top: 1px solid var(--neo-border);
+    cursor: pointer;
+}
+
+html.neo .neo-setting:first-child {
+    border-top: 0;
+}
+
+html.neo .neo-setting__text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+html.neo .neo-setting__label {
+    font-size: 15px;
+}
+
+html.neo .neo-setting__desc {
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 46px;
+    height: 28px;
+}
+
+html.neo .neo-switch input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+html.neo .neo-switch__track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--neo-surface-3);
+    transition: background-color .18s;
+}
+
+html.neo .neo-switch__track::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+    transition: transform .18s var(--neo-ease);
+}
+
+html.neo .neo-switch input:checked + .neo-switch__track {
+    background: var(--neo-accent);
+}
+
+html.neo .neo-switch input:checked + .neo-switch__track::after {
+    transform: translateX(18px);
+}
+
+html.neo .neo-switch input:focus-visible + .neo-switch__track {
+    outline: 2px solid var(--neo-accent);
+    outline-offset: 2px;
+}
+
+/* 分段选择 */
+html.neo .neo-segment {
+    display: flex;
+    padding: 3px;
+    gap: 3px;
+    border-radius: var(--neo-radius);
+    background: var(--neo-surface-2);
+    border: 1px solid var(--neo-border);
+}
+
+html.neo .neo-segment__btn {
+    flex: 1 1 0;
+    min-height: 36px;
+    border-radius: 9px;
+    font-size: 14px;
+    color: var(--neo-muted) !important;
+}
+
+html.neo .neo-segment__btn.is-selected {
+    background: var(--neo-surface-3) !important;
+    color: var(--neo-text) !important;
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. 底部弹层 NeoSheet                                                 */
+/* ------------------------------------------------------------------ */
+
+html.neo .neo-sheet {
+    position: fixed;
+    inset: var(--neo-offset) 0 var(--neo-inset);
+    z-index: 40000;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    pointer-events: none;
+}
+
+html.neo .neo-sheet__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    opacity: 0;
+    transition: opacity .22s;
+    pointer-events: auto;
+}
+
+html.neo .neo-sheet__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 640px;
+    max-height: calc(var(--neo-vh, 100dvh) - var(--neo-safe-top) - 40px);
+    margin: 0 auto;
+    padding-bottom: var(--neo-safe-bottom);
+    border-radius: var(--neo-radius-l) var(--neo-radius-l) 0 0;
+    background: var(--neo-surface);
+    border: 1px solid var(--neo-border);
+    border-bottom: 0;
+    box-shadow: var(--neo-shadow);
+    transform: translateY(100%);
+    transition: transform .26s var(--neo-ease);
+    pointer-events: auto;
+    will-change: transform;
+}
+
+html.neo .neo-sheet--full .neo-sheet__panel {
+    height: calc(var(--neo-vh, 100dvh) - var(--neo-safe-top) - 40px);
+}
+
+html.neo .neo-sheet.is-open .neo-sheet__scrim {
+    opacity: 1;
+}
+
+html.neo .neo-sheet.is-open .neo-sheet__panel {
+    transform: translateY(0);
+}
+
+html.neo .neo-sheet__grip {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 2px;
+    touch-action: none;
+}
+
+html.neo .neo-sheet__grip::before {
+    content: '';
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--neo-surface-3);
+}
+
+html.neo .neo-sheet__head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 8px 6px 18px;
+    touch-action: none;
+}
+
+html.neo .neo-sheet__title {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+html.neo .neo-sheet__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+html.neo .neo-sheet__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 16px 20px;
+    -webkit-overflow-scrolling: touch;
+}
+
+html.neo .neo-sheet__body > * + * {
+    margin-top: 12px;
+}
+
+html.neo .neo-sheet__body > .neo-section-title {
+    margin-top: 22px;
+}
+
+/* 连接状态卡片 */
+html.neo .neo-conn__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+html.neo .neo-conn__text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+html.neo .neo-conn__title {
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+html.neo .neo-conn__sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--neo-muted);
+    overflow-wrap: anywhere;
+}
+
+html.neo .neo-conn__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* 搜索 */
+html.neo .neo-search__info {
+    font-size: 12px;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-search__item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+}
+
+html.neo .neo-search__meta {
+    font-size: 12px;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-search__snippet {
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+html.neo .neo-search__snippet mark {
+    background: var(--neo-accent-weak);
+    color: var(--neo-accent);
+    border-radius: 3px;
+    padding: 0 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. 快捷操作条 + 回到底部                                             */
+/* ------------------------------------------------------------------ */
+
+html.neo #neo-quickbar {
+    display: none;
+}
+
+html.neo.neo-quick #neo-quickbar {
+    display: flex;
+    gap: 8px;
+    padding: 6px 10px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-family: var(--neo-font);
+}
+
+html.neo #neo-quickbar::-webkit-scrollbar {
+    display: none;
+}
+
+html.neo #neo-quickbar.is-hidden {
+    display: none;
+}
+
+html.neo .neo-chip--action {
+    font: inherit;
+    min-height: 30px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    color: var(--neo-muted);
+    background: var(--neo-surface) !important;
+    border: 1px solid var(--neo-border) !important;
+    cursor: pointer;
+}
+
+html.neo .neo-chip--action i {
+    color: var(--neo-accent);
+}
+
+html.neo .neo-chip--action:active {
+    background: var(--neo-surface-3) !important;
+    color: var(--neo-text);
+}
+
+html.neo #form_sheld {
+    position: relative;
+}
+
+html.neo .neo-fab {
+    font: inherit;
+    position: absolute;
+    right: 14px;
+    bottom: calc(100% + 10px);
+    z-index: 40;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--neo-border);
+    background: var(--neo-surface);
+    color: var(--neo-text);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .4);
+    opacity: 0;
+    transform: translateY(8px) scale(.9);
+    pointer-events: none;
+    transition: opacity .18s, transform .18s var(--neo-ease);
+    cursor: pointer;
+}
+
+html.neo .neo-fab.is-visible {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. 输出渲染修复（桌面和手机都用）                                     */
+/* ------------------------------------------------------------------ */
+
+html.neo .mes_text {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+html.neo .mes_text :is(p, ul, ol, blockquote, pre, table, details) {
+    margin-top: 0;
+    margin-bottom: .75em;
+}
+
+html.neo .mes_text > :last-child {
+    margin-bottom: 0;
+}
+
+/* 表格：横向滚动，不撑破气泡 */
+html.neo .mes_text table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: .92em;
+    -webkit-overflow-scrolling: touch;
+}
+
+html.neo .mes_text :is(th, td) {
+    padding: .4em .7em;
+    border: 1px solid var(--SmartThemeBorderColor);
+    vertical-align: top;
+}
+
+html.neo .mes_text th {
+    background: rgba(255, 255, 255, .04);
+    font-weight: 600;
+}
+
+/* 代码块 */
+html.neo .mes_text pre {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+    border-radius: var(--neo-radius-s);
+    -webkit-overflow-scrolling: touch;
+}
+
+html.neo .mes_text pre code {
+    white-space: pre;
+    word-break: normal;
+    overflow-wrap: normal;
+}
+
+html.neo .mes_text :not(pre) > code {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* 媒体不溢出 */
+html.neo .mes_text :is(img, video, canvas, svg) {
+    max-width: 100%;
+    height: auto;
+}
+
+html.neo .mes_text iframe {
+    max-width: 100%;
+}
+
+/* 折叠块 */
+html.neo .mes_text details {
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: var(--neo-radius-s);
+    padding: .4em .8em;
+}
+
+html.neo .mes_text details > summary {
+    cursor: pointer;
+    font-weight: 600;
+    list-style-position: inside;
+}
+
+html.neo .mes_text details[open] > summary {
+    margin-bottom: .5em;
+}
+
+html.neo .mes_text blockquote {
+    margin-left: 0;
+    padding: .2em 0 .2em .9em;
+    border-left: 3px solid var(--SmartThemeQuoteColor);
+    opacity: .92;
+}
+
+html.neo .mes_text hr {
+    margin: 1em 0;
+    border: 0;
+    border-top: 1px solid var(--SmartThemeBorderColor);
+}
+
+/* 中文排版 */
+html.neo.neo-theme .mes_text {
+    font-family: var(--neo-font);
+    line-height: 1.75;
+    letter-spacing: .01em;
+}
+
+html.neo.neo-theme .mes_text :is(h1, h2, h3, h4) {
+    line-height: 1.35;
+    margin: .9em 0 .5em;
+}
+
+html.neo.neo-theme .mes_text :is(h1, h2, h3, h4):first-child {
+    margin-top: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. 性能模式                                                          */
+/* ------------------------------------------------------------------ */
+
+/* 手机上最卡的是整屏毛玻璃和文字阴影 */
+html.neo.neo-perf :is(#chat, #send_form, #top-bar, #top-settings-holder .drawer-content,
+    #left-nav-panel, #right-nav-panel, #options, #extensionsMenu, .mes, .popup) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html.neo.neo-perf #chat,
+html.neo.neo-perf .mes,
+html.neo.neo-perf .mes_text {
+    text-shadow: none !important;
+}
+
+html.neo.neo-perf .mes {
+    box-shadow: none !important;
+}
+
+/* 长聊天：屏幕外的楼层不渲染（含 iframe 的楼层除外，避免前端卡重载） */
+/* 最后 15 楼始终正常渲染：否则估算高度和真实高度不一致，生成结束后滚不到最底部 */
+html.neo.neo-lazy #chat > .mes:nth-last-child(n+16):not(:has(iframe)) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 220px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. 精简：隐藏早已不用的旧功能（只隐藏，不删除）                       */
+/* ------------------------------------------------------------------ */
+
+/* 旧版 Extras API 连接块（原版自己标了 DEPRECATED） */
+html.neo.neo-declutter #rm_extensions_block div.flex-container:has(> h4 + div #extensions_status),
+html.neo.neo-declutter #rm_extensions_block div.flex-container:has(> #extensions_url),
+html.neo.neo-declutter #rm_extensions_block hr:has(+ div.flex-container #extensions_status) {
+    display: none !important;
+}
+
+/* 手机上无意义的拖拽手柄 */
+@media screen {
+    html.neo.neo-declutter #sheldheader,
+    html.neo.neo-declutter .drag-grabber {
+        display: none !important;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. 共享外壳                                               */
+/* ------------------------------------------------------------------ */
+
+/* 初始化完成前隐藏外壳 */
+html.neo #neo-header,
+html.neo #neo-nav,
+html.neo #neo-drawerhead {
+    display: none;
+}
+
+@media screen {
+
+    /* 原版给 html 加了 translateZ(0)（防闪烁），这会让 html 成为所有 fixed 元素的定位参照，
+       而 html 高度是 0，导致 bottom: 0 的元素跑到屏幕顶上。给 html 一个视口高度即可。 */
+    html.neo.neo-ready {
+        --topBarBlockSize: var(--neo-top);
+        height: 100%;
+    }
+
+    /* 顶栏 */
+    html.neo.neo-ready #neo-header {
+        position: fixed;
+        top: var(--neo-offset);
+        left: 0;
+        right: 0;
+        z-index: 3001;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: var(--neo-top);
+        padding: var(--neo-safe-top) 6px 0 10px;
+        background: var(--neo-bg);
+        border-bottom: 1px solid var(--neo-border);
+    }
+
+    html.neo .neo-header__who {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    html.neo .neo-header__avatarbtn {
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: 50%;
+        overflow: hidden;
+    }
+
+    html.neo .neo-header__avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+    }
+
+    html.neo .neo-header__avatar--empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--neo-surface-2);
+        color: var(--neo-muted);
+        font-size: 14px;
+    }
+
+    html.neo .neo-header__titles {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    html.neo .neo-header__namebtn {
+        max-width: 100%;
+        padding: 0;
+        text-align: left;
+    }
+
+    html.neo .neo-header__name {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    html.neo .neo-header__chip {
+        max-width: 100%;
+        min-height: 20px;
+        padding: 0 !important;
+        gap: 6px;
+        border: 0 !important;
+        background: none !important;
+        color: var(--neo-muted) !important;
+        font-size: 12px;
+    }
+
+    html.neo .neo-header__model {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    html.neo .neo-header__actions {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+    }
+
+    /* 底部导航 */
+    html.neo.neo-ready #neo-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: var(--neo-inset);
+        z-index: 3006;
+        display: flex;
+        height: var(--neo-bottom);
+        padding-bottom: var(--neo-safe-bottom);
+        background: var(--neo-bg);
+        border-top: 1px solid var(--neo-border);
+        transition: transform .2s var(--neo-ease);
+    }
+
+    html.neo .neo-nav__item {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-width: 0;
+        color: var(--neo-muted);
+        font-size: 18px;
+        transition: color .15s;
+    }
+
+    html.neo .neo-nav__label {
+        font-size: 11px;
+        line-height: 1;
+        letter-spacing: .02em;
+    }
+
+    html.neo .neo-nav__item.is-active {
+        color: var(--neo-accent);
+    }
+
+    html.neo .neo-nav__item.is-active .neo-nav__label {
+        font-weight: 600;
+    }
+
+    /* 打字时让出底部空间 */
+    html.neo.neo-ready.neo-hide-nav-on-type.neo-typing:not(.neo-drawer-open) #neo-nav {
+        transform: translateY(100%);
+    }
+
+    /* 抽屉标题栏 */
+    html.neo.neo-ready #neo-drawerhead {
+        position: fixed;
+        top: var(--neo-offset);
+        left: 0;
+        right: 0;
+        z-index: 3006;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: var(--neo-sheet-top);
+        padding: var(--neo-safe-top) 6px 0 4px;
+        background: var(--neo-bg);
+        border-bottom: 1px solid var(--neo-border);
+        opacity: 0;
+        transform: translateY(-100%);
+        pointer-events: none;
+        transition: opacity .18s, transform .22s var(--neo-ease);
+    }
+
+    html.neo.neo-ready #neo-drawerhead.is-visible {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+
+    html.neo .neo-drawerhead__title {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    /* 原版顶栏：保留在 DOM 里（插件会找它），只是不占位 */
+    html.neo.neo-ready #top-bar {
+        display: none !important;
+    }
+
+    html.neo.neo-ready #top-settings-holder {
+        position: fixed;
+        top: var(--neo-offset);
+        left: 0;
+        right: 0;
+        height: 0 !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        background: none !important;
+        z-index: 3005;
+        overflow: visible;
+    }
+
+    html.neo.neo-ready #top-settings-holder > .drawer > .drawer-toggle {
+        display: none !important;
+    }
+
+    /* 抽屉 → 全屏页面 */
+    html.neo.neo-ready #top-settings-holder .drawer-content {
+        position: fixed !important;
+        top: calc(var(--neo-sheet-top) + var(--neo-offset)) !important;
+        bottom: calc(var(--neo-bottom) + var(--neo-inset)) !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 12px 12px 24px !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: var(--neo-bg) !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    html.neo.neo-ready #top-settings-holder .drawer-content.openDrawer {
+        animation: neo-page-in .22s var(--neo-ease);
+    }
+
+    html.neo.neo-ready #top-settings-holder .drawer-content.closedDrawer {
+        display: none !important;
+    }
+
+    /* 角色列表和预设面板：内部自己滚动 */
+    html.neo.neo-ready #top-settings-holder :is(.fillLeft, .fillRight).openDrawer {
+        display: flex !important;
+        flex-direction: column;
+        overflow: hidden !important;
+        padding: 0 !important;
+    }
+
+    html.neo.neo-ready #right-nav-panel > .scrollableInner,
+    html.neo.neo-ready #left-nav-panel > .scrollableInner {
+        height: 100% !important;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 10px 12px 24px;
+    }
+
+    html.neo.neo-ready #rm_print_characters_block {
+        overscroll-behavior: contain;
+    }
+
+    /* 抽屉里面的原版控件：稍微放大，手指更好点 */
+    html.neo.neo-ready #top-settings-holder .drawer-content :is(select, input[type="text"], input[type="search"], input[type="number"], input[type="password"], textarea) {
+        font-size: 16px;
+    }
+
+    html.neo.neo-ready #top-settings-holder .drawer-content .menu_button {
+        min-height: 36px;
+    }
+
+    /* 聊天区：夹在顶栏和底栏之间 */
+    html.neo.neo-ready #sheld {
+        position: fixed !important;
+        top: calc(var(--neo-top) + var(--neo-offset)) !important;
+        bottom: calc(var(--neo-bottom) + var(--neo-inset)) !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        margin: 0 !important;
+        transition: none;
+    }
+
+    html.neo.neo-ready.neo-hide-nav-on-type.neo-typing:not(.neo-drawer-open) #sheld {
+        bottom: calc(var(--neo-safe-bottom) + var(--neo-inset)) !important;
+    }
+
+    html.neo.neo-ready #chat {
+        max-height: none !important;
+        padding-bottom: 8px;
+        overscroll-behavior: contain;
+    }
+
+    /* 聊天背景和消息 */
+    html.neo.neo-ready.neo-theme #chat {
+        background: transparent !important;
+        border: 0 !important;
+    }
+
+    /* 原版 .mes 是 width:100%，加上内边距/外边距会横向溢出一点，手机上能左右拖动 */
+    html.neo.neo-ready #chat > .mes {
+        width: auto;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    html.neo.neo-ready #chat {
+        overflow-x: hidden;
+    }
+
+    html.neo.neo-ready.neo-theme #chat > .mes {
+        padding: 12px 12px 10px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    html.neo.neo-ready.neo-theme #chat > .mes[is_user="true"] {
+        margin: 6px 10px;
+        border-radius: var(--neo-radius-l);
+        background: var(--neo-surface-2);
+    }
+
+    html.neo.neo-ready.neo-theme #chat > .mes .ch_name .name_text {
+        font-weight: 600;
+    }
+
+    html.neo.neo-ready.neo-theme #chat > .mes .timestamp,
+    html.neo.neo-ready.neo-theme #chat > .mes .mesIDDisplay,
+    html.neo.neo-ready.neo-theme #chat > .mes .tokenCounterDisplay,
+    html.neo.neo-ready.neo-theme #chat > .mes .mes_timer {
+        color: var(--neo-muted);
+    }
+
+    /* 输入区 */
+    html.neo.neo-ready #form_sheld {
+        position: relative;
+    }
+
+    html.neo.neo-ready.neo-theme #send_form {
+        width: auto !important;
+        max-width: none !important;
+        margin: 4px 8px 8px;
+        border-radius: var(--neo-radius-l);
+        border: 1px solid var(--neo-border) !important;
+        background: var(--neo-surface) !important;
+    }
+
+    html.neo.neo-ready.neo-theme #send_form:focus-within {
+        border-color: color-mix(in srgb, var(--neo-accent) 55%, transparent) !important;
+    }
+
+    html.neo.neo-ready #send_textarea {
+        font-size: 16px; /* 防止 iOS 聚焦时自动放大 */
+        line-height: 1.5;
+    }
+
+    html.neo.neo-ready.neo-theme #send_but,
+    html.neo.neo-ready.neo-theme #mes_stop {
+        color: var(--neo-accent) !important;
+    }
+
+    /* ☰ 菜单和魔杖菜单 → 底部动作面板 */
+    html.neo.neo-ready #options,
+    html.neo.neo-ready #extensionsMenu {
+        position: fixed !important;
+        inset: auto 0 var(--neo-inset) !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: none !important;
+        max-height: calc(var(--neo-vh, 100dvh) * .72) !important;
+        margin: 0 !important;
+        padding: 8px 8px calc(10px + var(--neo-safe-bottom)) !important;
+        border-radius: var(--neo-radius-l) var(--neo-radius-l) 0 0 !important;
+        border: 1px solid var(--neo-border) !important;
+        border-bottom: 0 !important;
+        background: var(--neo-surface) !important;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, .55) !important;
+        overflow-y: auto !important;
+        z-index: 39000 !important;
+        animation: neo-sheet-in .22s var(--neo-ease);
+    }
+
+    html.neo.neo-ready #options .options-content {
+        max-height: none !important;
+        border: 0 !important;
+        background: none !important;
+        padding: 0 !important;
+    }
+
+    html.neo.neo-ready #options .options-content > a,
+    html.neo.neo-ready #extensionsMenu .list-group-item,
+    html.neo.neo-ready #extensionsMenu .extension_container > div {
+        display: flex !important;
+        align-items: center;
+        gap: 12px;
+        min-height: 48px;
+        padding: 0 12px !important;
+        border-radius: var(--neo-radius);
+        font-size: 15px;
+    }
+
+    html.neo.neo-ready #options .options-content > a:active,
+    html.neo.neo-ready #extensionsMenu .list-group-item:active {
+        background: var(--neo-surface-3);
+    }
+
+    html.neo.neo-ready #options .options-content i,
+    html.neo.neo-ready #extensionsMenu .extensionsMenuExtensionButton {
+        width: 22px;
+        color: var(--neo-accent);
+    }
+
+    html.neo.neo-ready #extensionsMenu .list-group {
+        border: 0 !important;
+    }
+
+    /* 原版弹窗：手机上留出安全区 */
+    html.neo.neo-ready dialog.popup {
+        max-height: calc(var(--neo-vh, 100dvh) - var(--neo-safe-top) - var(--neo-safe-bottom) - 24px);
+    }
+
+    /* 回到底部按钮放在输入区上方 */
+    html.neo.neo-ready #neo-scrolldown {
+        right: 12px;
+    }
+}
+
+/* 小屏：宫格改 3 列 */
+@media screen and (max-width: 360px) {
+    html.neo .neo-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@keyframes neo-page-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes neo-sheet-in {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.neo *,
+    html.neo *::before,
+    html.neo *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* 带 hidden 属性的 Neo 元素必须真的隐藏（上面的 display 规则会盖过浏览器默认值） */
+html.neo .neo-chrome [hidden],
+html.neo .neo-sheet [hidden] {
+    display: none !important;
+}
+
+/* Overlay drawers replace side-by-side pinning while Neo is active. */
+html.neo.neo-ready :is(#lm_button_panel_pin_div, #rm_button_panel_pin_div, #WI_panel_pin_div, #sheldheader) {
+    display: none !important;
+}
+html.neo.neo-ready #chat { min-height: 0; }
+html.neo.neo-ready #send_textarea { max-height: min(35vh, calc(var(--neo-vh, 100dvh) * .35)) !important; }
+html.neo .neo-list__meta { max-width: 45%; overflow-wrap: anywhere; }
+html.neo .neo-chips .neo-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+html.neo .neo-sheet:not(.is-open) * { pointer-events: none; }
+html.neo .neo-chrome button:focus-visible, html.neo .neo-sheet button:focus-visible {
+    outline: 2px solid var(--neo-accent);
+    outline-offset: -3px;
+}
+
+@media screen and (min-width: 1001px) {
+    html.neo.neo-ready :is(#sheld, #neo-header, #neo-nav, #neo-drawerhead),
+    html.neo.neo-ready #top-settings-holder .drawer-content {
+        max-width: 1040px !important;
+        margin-inline: auto !important;
+        box-sizing: border-box;
+    }
+    html.neo.neo-ready #sheld { min-width: 0 !important; resize: none; }
+    html.neo.neo-ready #top-settings-holder .drawer-content { resize: none; }
+    html.neo.neo-ready #form_sheld { width: 100%; }
+    html.neo.neo-ready #neo-nav { padding-inline: min(12vw, 155px); }
+    html.neo.neo-ready .neo-nav__item { flex-direction: row; gap: 9px; }
+    html.neo.neo-ready .neo-nav__label { font-size: 14px; }
+    html.neo.neo-ready :is(#options, #extensionsMenu) {
+        max-width: 520px !important;
+        margin-inline: auto !important;
+    }
+    html.neo .neo-sheet { justify-content: center; }
+    html.neo .neo-sheet__panel {
+        max-height: min(760px, calc(var(--neo-vh, 100dvh) - 48px));
+        border-radius: var(--neo-radius-l);
+        border-bottom: 1px solid var(--neo-border);
+        transform: translateY(12px);
+        opacity: 0;
+        transition: opacity .16s, transform .16s;
+    }
+    html.neo .neo-sheet.is-open .neo-sheet__panel { opacity: 1; transform: none; }
+    html.neo .neo-sheet__grip { display: none; }
+    html.neo .neo-sheet__head { padding-top: 10px; }
+    html.neo :is(.neo-nav__item, .neo-list__item, .neo-tile):hover { background: var(--neo-surface-3); }
+}
+
+/* ------------------------------------------------------------------ */
+/* API 连接工作台（ui/api-panel.js）                                   */
+/* 原版连接面板整体收进「高级设置」，展开后与经典界面一致。               */
+/* ------------------------------------------------------------------ */
+
+html.neo.neo-ready:not(.neo-apiwb-advanced):not(.neo-apiwb-failed) #rm_api_block > :not(#neo-apiwb) {
+    display: none !important;
+}
+
+html:not(.neo-ready) #neo-apiwb,
+html.neo-apiwb-failed #neo-apiwb {
+    display: none !important;
+}
+
+html.neo #neo-apiwb {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0 0 16px;
+    color: var(--neo-text);
+    font-family: var(--neo-font);
+    text-align: left;
+}
+
+html.neo #neo-apiwb h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--neo-text);
+}
+
+html.neo #neo-apiwb .neo-section-title {
+    margin: 0 4px 8px;
+}
+
+/* 状态条 */
+html.neo .neo-apiwb__status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--neo-radius-l);
+    background: var(--neo-surface-2);
+    border: 1px solid var(--neo-border);
+}
+
+html.neo .neo-apiwb__status-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+html.neo .neo-apiwb__status-title {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+html.neo .neo-apiwb__status-sub {
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--neo-muted);
+    overflow-wrap: anywhere;
+}
+
+html.neo .neo-apiwb__status-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+html.neo .neo-apiwb__legacycard p {
+    margin: 0 0 10px;
+    font-size: 14px;
+}
+
+html.neo .neo-apiwb__legacycard .neo-row {
+    flex-wrap: wrap;
+}
+
+/* 连接方案 */
+html.neo .neo-apiwb__profiles {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+html.neo .neo-apiwb__profileacts .neo-chip[disabled] {
+    opacity: .45;
+    pointer-events: none;
+}
+
+/* 服务商 */
+html.neo .neo-apiwb__providers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+html.neo .neo-apiwb__provider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: var(--neo-radius);
+    border: 1px solid var(--neo-border) !important;
+    background: var(--neo-surface-2);
+    color: var(--neo-text);
+    text-align: left;
+    transition: border-color .15s, background-color .15s;
+}
+
+html.neo .neo-apiwb__provider-icon {
+    display: inline-flex;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--neo-surface-3);
+    color: var(--neo-muted);
+    font-size: 14px;
+}
+
+html.neo .neo-apiwb__provider-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+html.neo .neo-apiwb__provider-name {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+html.neo .neo-apiwb__provider-hint {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--neo-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.neo .neo-apiwb__provider.is-selected {
+    border-color: var(--neo-accent) !important;
+    background: var(--neo-accent-weak);
+}
+
+html.neo .neo-apiwb__provider.is-selected .neo-apiwb__provider-icon {
+    background: var(--neo-accent);
+    color: var(--neo-on-accent);
+}
+
+html.neo .neo-apiwb__provider.is-selected .neo-apiwb__provider-name {
+    color: var(--neo-accent);
+}
+
+html.neo #neo-apiwb .neo-apiwb__other {
+    margin-top: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+html.neo #neo-apiwb .neo-apiwb__other.is-selected {
+    border-color: var(--neo-accent);
+    color: var(--neo-accent);
+}
+
+/* 表单卡片 */
+html.neo .neo-apiwb__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+html.neo .neo-apiwb__card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+html.neo .neo-apiwb__cardhead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+html.neo .neo-apiwb__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+html.neo .neo-apiwb__field[hidden],
+html.neo #neo-apiwb [hidden] {
+    display: none !important;
+}
+
+html.neo .neo-apiwb__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--neo-text);
+}
+
+html.neo .neo-apiwb__labelrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+html.neo .neo-apiwb__hint {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-apiwb__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--neo-muted);
+    overflow-wrap: anywhere;
+}
+
+html.neo .neo-apiwb__badge.is-ok {
+    color: var(--neo-ok);
+}
+
+html.neo .neo-apiwb__keywrap {
+    position: relative;
+}
+
+html.neo #neo-apiwb .neo-apiwb__keywrap .neo-input {
+    padding-right: 48px;
+}
+
+html.neo #neo-apiwb .neo-apiwb__eye {
+    width: 40px;
+    height: 40px;
+    min-height: 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 10px;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--neo-muted);
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+}
+
+html.neo #neo-apiwb .neo-apiwb__save {
+    width: 100%;
+    min-height: 44px;
+}
+
+/* 模型 */
+html.neo .neo-apiwb__count {
+    font-size: 12px;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-apiwb__current {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: var(--neo-radius);
+    background: var(--neo-accent-weak);
+    border: 1px solid color-mix(in srgb, var(--neo-accent) 40%, transparent);
+}
+
+html.neo .neo-apiwb__current-label {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-apiwb__current-id {
+    min-width: 0;
+    padding: 0;
+    background: none;
+    color: var(--neo-accent);
+    font: 600 14px/1.4 ui-monospace, "SFMono-Regular", Consolas, monospace;
+    overflow-wrap: anywhere;
+}
+
+html.neo .neo-apiwb__modelrow .neo-btn {
+    flex: 0 0 auto;
+    min-height: 42px;
+}
+
+html.neo .neo-apiwb__modelrow .neo-btn[disabled],
+html.neo .neo-apiwb__modelrow .neo-input[disabled] {
+    opacity: .5;
+}
+
+html.neo .neo-apiwb__pinned {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+html.neo .neo-apiwb__pinned:empty {
+    display: none;
+}
+
+html.neo .neo-apiwb__pinnedtitle,
+html.neo .neo-apiwb__listhead {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-apiwb__listhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: -6px;
+}
+
+html.neo .neo-apiwb__star {
+    color: var(--neo-accent);
+}
+
+html.neo .neo-apiwb__models {
+    max-height: min(46vh, 420px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+html.neo .neo-apiwb__model {
+    cursor: pointer;
+}
+
+html.neo .neo-apiwb__model .neo-list__label {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 13px;
+}
+
+html.neo .neo-apiwb__fav {
+    display: inline-flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: -6px -8px -6px 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+html.neo .neo-apiwb__fav .is-off {
+    color: var(--neo-muted);
+    opacity: .35;
+}
+
+html.neo .neo-apiwb__fav .is-fav {
+    color: var(--neo-accent);
+}
+
+html.neo .neo-apiwb__useraw {
+    color: var(--neo-accent);
+}
+
+html.neo .neo-apiwb__useraw code {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    overflow-wrap: anywhere;
+}
+
+html.neo .neo-apiwb__empty {
+    margin: 0;
+    padding: 14px;
+}
+
+html.neo :is(.neo-apiwb__model, .neo-apiwb__fav, .neo-apiwb__provider, .neo-apiwb__advbtn):focus-visible {
+    outline: 2px solid var(--neo-accent);
+    outline-offset: -2px;
+}
+
+/* 高级设置开关 */
+html.neo .neo-apiwb__advbtn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    border-radius: var(--neo-radius-l);
+    border: 1px dashed var(--neo-border) !important;
+    background: transparent;
+    color: var(--neo-text);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+
+html.neo .neo-apiwb__advbtn > i:last-child {
+    margin-left: auto;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-apiwb__advhint {
+    flex-basis: 100%;
+    order: 3;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--neo-muted);
+}
+
+html.neo .neo-apiwb__advhint:empty {
+    display: none;
+}
+
+html.neo.neo-apiwb-advanced #neo-apiwb .neo-apiwb__advbtn {
+    border-style: solid !important;
+    border-color: var(--neo-accent) !important;
+}
+
+@media screen and (max-width: 480px) {
+    html.neo .neo-apiwb__status {
+        flex-wrap: wrap;
+    }
+    html.neo .neo-apiwb__status-actions {
+        width: 100%;
+    }
+    html.neo .neo-apiwb__status-actions .neo-btn {
+        flex: 1 1 0;
+    }
+}
+
+@media screen and (min-width: 760px) {
+    html.neo .neo-apiwb__providers {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media screen and (min-width: 900px) {
+    html.neo .neo-apiwb__grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+    html.neo #neo-apiwb {
+        padding: 6px 8px 0;
+    }
+}
+
+@media (hover: hover) {
+    html.neo :is(.neo-apiwb__provider, .neo-apiwb__advbtn):hover {
+        background: var(--neo-surface-3);
+    }
+    html.neo .neo-apiwb__provider.is-selected:hover {
+        background: var(--neo-accent-weak);
+    }
+    html.neo .neo-apiwb__fav:hover {
+        background: var(--neo-surface-3);
+    }
+}
+
+/* ================================================================== */
+/* W57 视觉体系「深夜酒馆」                                             */
+/* 暖深色底 + 羊皮纸色文字 + 琥珀麦酒色强调。所有组件只读这里的 Token。   */
+/* 桌面 ≥1024px：左侧栏 + 主舞台；手机：顶栏 + 底栏。                   */
+/* ================================================================== */
+
+html.neo.neo-theme {
+    /* 底色层级：画布 → 侧栏/顶栏 → 卡片 → 输入/悬停 → 按下 */
+    --tp-bg-0: #13110f;
+    --tp-bg-1: #181513;
+    --tp-surface: #1e1a17;
+    --tp-field: #25201c;
+    --tp-raise: #2e2823;
+    --tp-line: rgba(236, 222, 202, .08);
+    --tp-line-strong: rgba(236, 222, 202, .15);
+    --tp-text: #ede4d6;
+    --tp-text-2: #c3b7a6;
+    --tp-muted: #ab9d8b;
+    --tp-amber: #e2a05b;
+    --tp-amber-hi: #ecb57a;
+    --tp-amber-weak: rgba(226, 160, 91, .13);
+    --tp-amber-line: rgba(226, 160, 91, .42);
+    --tp-ink: #1b130b;
+    --tp-sage: #8fbf96;
+    --tp-wine: #d06a5a;
+    --tp-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+    --tp-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+    --tp-shadow: 0 1px 0 rgba(255, 240, 220, .03) inset, 0 8px 24px rgba(0, 0, 0, .28);
+    --tp-side: 0px;
+
+    /* 映射到 Taproom 组件变量（W56 连接页等全部跟随） */
+    --neo-bg: var(--tp-bg-0);
+    --neo-surface: var(--tp-bg-1);
+    --neo-surface-2: var(--tp-surface);
+    --neo-surface-3: var(--tp-raise);
+    --neo-border: var(--tp-line);
+    --neo-text: var(--tp-text);
+    --neo-muted: var(--tp-muted);
+    --neo-accent: var(--tp-amber);
+    --neo-accent-weak: var(--tp-amber-weak);
+    --neo-on-accent: var(--tp-ink);
+    --neo-ok: var(--tp-sage);
+    --neo-danger: var(--tp-wine);
+    --neo-radius-s: 8px;
+    --neo-radius: 11px;
+    --neo-radius-l: 16px;
+
+    /* 原版主题变量 */
+    --SmartThemeBodyColor: #ede4d6 !important;
+    --SmartThemeEmColor: #b8ab99 !important;
+    --SmartThemeUnderlineColor: #e9c9a0 !important;
+    --SmartThemeQuoteColor: #e8b47c !important;
+    --SmartThemeBlurTintColor: #1e1a17 !important;
+    --SmartThemeChatTintColor: #13110f !important;
+    --SmartThemeUserMesBlurTintColor: #201c18 !important;
+    --SmartThemeBotMesBlurTintColor: transparent !important;
+    --SmartThemeShadowColor: transparent !important;
+    --SmartThemeBorderColor: rgba(236, 222, 202, .09) !important;
+    --SmartThemeFastUIBGColor: #1e1a17 !important;
+    scrollbar-color: rgba(236, 222, 202, .16) transparent;
+}
+
+html.neo.neo-theme body {
+    background: var(--tp-bg-0) !important;
+    color: var(--tp-text);
+}
+
+html.neo.neo-theme ::selection {
+    background: rgba(226, 160, 91, .32);
+    color: #fff7ec;
+}
+
+html.neo.neo-theme ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.neo.neo-theme ::-webkit-scrollbar-track { background: transparent; }
+html.neo.neo-theme ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: rgba(236, 222, 202, .16) padding-box;
+}
+html.neo.neo-theme ::-webkit-scrollbar-thumb:hover { background: rgba(236, 222, 202, .28) padding-box; }
+
+html.neo .neo-brandmark {
+    border-radius: 23%;
+    outline: 1px solid rgba(246, 210, 139, .22);
+    outline-offset: -1px;
+    box-shadow: 0 2px 12px rgba(226, 160, 91, .14);
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* 跟随原版主题时仍为侧栏和开屏提供语义色。 */
+html.neo:not(.neo-theme) {
+    --tp-bg-0: var(--neo-bg);
+    --tp-bg-1: var(--neo-surface);
+    --tp-surface: var(--neo-surface-2);
+    --tp-field: var(--neo-surface-3);
+    --tp-raise: var(--neo-surface-3);
+    --tp-line: var(--neo-border);
+    --tp-line-strong: var(--neo-border);
+    --tp-text: var(--neo-text);
+    --tp-text-2: var(--neo-text);
+    --tp-muted: var(--neo-muted);
+    --tp-amber: var(--neo-accent);
+    --tp-amber-weak: var(--neo-accent-weak);
+    --tp-amber-line: var(--neo-accent);
+    --tp-serif: Georgia, serif;
+    --tp-mono: monospace;
+}
+
+/* ---------- 外壳：顶栏 / 底栏 / 抽屉标题栏 ---------- */
+
+html.neo.neo-ready.neo-theme :is(#neo-header, #neo-drawerhead) {
+    background: color-mix(in srgb, var(--tp-bg-0) 92%, transparent);
+    border-bottom-color: var(--tp-line);
+}
+
+html.neo.neo-ready.neo-theme #neo-nav {
+    background: var(--tp-bg-1);
+    border-top-color: var(--tp-line);
+}
+
+html.neo .neo-header__avatar--empty {
+    padding: 0;
+    background: var(--tp-amber-weak) !important;
+}
+
+html.neo .neo-header__avatarbtn,
+html.neo .neo-header__avatar {
+    border-radius: 11px !important;
+}
+
+html.neo .neo-nav__brand,
+html.neo .neo-nav__foot {
+    display: none;
+}
+
+html.neo .neo-nav__list {
+    display: contents;
+}
+
+html.neo .neo-nav__item.is-active > i {
+    filter: drop-shadow(0 0 10px rgba(226, 160, 91, .35));
+}
+
+html.neo .neo-drawerhead__title {
+    letter-spacing: .01em;
+}
+
+/* ---------- 桌面 L1：左侧栏 + 主舞台 ---------- */
+
+@media screen and (min-width: 1024px) {
+    html.neo.neo-ready {
+        --tp-side: 248px;
+        --neo-bottom: 0px;
+        --tp-stage: 860px;
+        --tp-wide: 1100px;
+    }
+
+    html.neo.neo-ready #neo-nav {
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: auto !important;
+        width: var(--tp-side) !important;
+        max-width: none !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 18px 14px 16px !important;
+        flex-direction: column;
+        gap: 4px;
+        border-top: 0 !important;
+        border-right: 1px solid var(--tp-line);
+        transform: none !important;
+    }
+
+    html.neo.neo-ready .neo-nav__brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin: 0 0 22px;
+        padding: 4px 8px;
+        border-radius: 12px;
+        text-align: left;
+    }
+
+    html.neo.neo-ready .neo-nav__brand .neo-brandmark {
+        width: 30px;
+        height: 30px;
+        flex: 0 0 30px;
+    }
+
+    html.neo.neo-ready .neo-nav__brandname {
+        font-family: var(--tp-serif);
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: .02em;
+        color: var(--tp-text);
+    }
+
+    html.neo.neo-ready .neo-nav__list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    html.neo.neo-ready .neo-nav__item {
+        flex: 0 0 auto !important;
+        flex-direction: row !important;
+        justify-content: flex-start;
+        gap: 12px !important;
+        height: 42px;
+        padding: 0 12px;
+        border-radius: 11px;
+        font-size: 15px;
+        color: var(--tp-text-2);
+    }
+
+    html.neo.neo-ready .neo-nav__item > i {
+        width: 18px;
+        color: var(--tp-muted);
+    }
+
+    html.neo.neo-ready .neo-nav__label {
+        font-size: 14.5px !important;
+        letter-spacing: .02em;
+    }
+
+    html.neo.neo-ready .neo-nav__item:hover {
+        background: var(--tp-surface) !important;
+        color: var(--tp-text);
+    }
+
+    html.neo.neo-ready .neo-nav__item.is-active {
+        background: var(--tp-amber-weak) !important;
+        color: var(--tp-amber-hi);
+    }
+
+    html.neo.neo-ready .neo-nav__item.is-active > i {
+        color: var(--tp-amber);
+    }
+
+    html.neo.neo-ready .neo-nav__foot {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+        padding: 11px 12px;
+        border-radius: 13px;
+        border: 1px solid var(--tp-line) !important;
+        background: var(--tp-surface);
+        text-align: left;
+    }
+
+    html.neo.neo-ready .neo-nav__foot:hover {
+        border-color: var(--tp-amber-line) !important;
+    }
+
+    html.neo .neo-nav__foot-text {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    html.neo .neo-nav__foot-state {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--tp-text);
+    }
+
+    html.neo .neo-nav__foot-model {
+        overflow: hidden;
+        font-family: var(--tp-mono);
+        font-size: 11.5px;
+        color: var(--tp-muted);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    html.neo .neo-nav__foot-caret {
+        font-size: 11px;
+        color: var(--tp-muted);
+    }
+
+    /* 主舞台：所有内容从侧栏右侧开始，取消 W55 的 1040px 居中框 */
+    html.neo.neo-ready :is(#sheld, #neo-header, #neo-drawerhead),
+    html.neo.neo-ready #top-settings-holder .drawer-content {
+        left: var(--tp-side) !important;
+        right: 0 !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+    }
+
+    html.neo.neo-ready #neo-header {
+        padding-inline: max(20px, calc((100% - var(--tp-side) - var(--tp-stage)) / 2)) !important;
+    }
+
+    html.neo.neo-ready #neo-drawerhead {
+        padding-inline: max(16px, calc((100% - var(--tp-side) - var(--tp-wide)) / 2)) !important;
+    }
+
+    html.neo.neo-ready #chat {
+        padding-inline: max(20px, calc((100% - var(--tp-stage)) / 2)) !important;
+    }
+
+    html.neo.neo-ready #form_sheld {
+        box-sizing: border-box;
+        padding-inline: max(12px, calc((100% - var(--tp-stage)) / 2 - 8px));
+    }
+
+    html.neo.neo-ready #top-settings-holder .drawer-content {
+        padding: 22px max(28px, calc((100% - var(--tp-side) - var(--tp-wide)) / 2)) 40px !important;
+    }
+
+    html.neo.neo-ready #top-settings-holder :is(.fillLeft, .fillRight).openDrawer {
+        padding: 0 !important;
+    }
+
+    html.neo.neo-ready #right-nav-panel > .scrollableInner,
+    html.neo.neo-ready #left-nav-panel > .scrollableInner {
+        padding: 18px max(28px, calc((100% - var(--tp-wide)) / 2)) 32px !important;
+    }
+
+    html.neo.neo-ready :is(#options, #extensionsMenu) {
+        left: var(--tp-side) !important;
+        right: 0 !important;
+    }
+
+    html.neo.neo-ready.neo-theme #chat > .mes[is_user="true"] {
+        margin: 10px 0 !important;
+    }
+
+    html.neo.neo-ready #neo-scrolldown {
+        right: max(20px, calc((100% - var(--tp-side) - var(--tp-stage)) / 2)) !important;
+    }
+}
+
+/* ---------- 聊天区 ---------- */
+
+html.neo.neo-ready.neo-theme #chat > .mes {
+    padding: 14px 6px 12px;
+}
+
+html.neo.neo-ready.neo-theme #chat > .mes .avatar img,
+html.neo.neo-ready.neo-theme #chat > .mes .avatar {
+    border-radius: 12px !important;
+}
+
+html.neo.neo-ready.neo-theme #chat > .mes[is_user="true"] {
+    padding: 14px 14px 12px;
+    border: 1px solid var(--tp-line);
+    background: var(--tp-surface);
+}
+
+html.neo.neo-ready.neo-theme #chat > .mes .ch_name .name_text {
+    color: var(--tp-text);
+    font-size: 15px;
+    letter-spacing: .01em;
+}
+
+html.neo.neo-ready.neo-theme #chat > .mes .timestamp {
+    font-size: 11.5px;
+    opacity: .85;
+}
+
+html.neo.neo-ready.neo-theme #chat .mes_text {
+    color: var(--tp-text);
+    font-size: 15.5px;
+    line-height: 1.78;
+    letter-spacing: .01em;
+}
+
+html.neo.neo-ready.neo-theme #chat .mes_text :is(p) {
+    margin: 0 0 .7em;
+}
+
+html.neo.neo-ready.neo-theme #chat .mes_text hr {
+    border: 0;
+    border-top: 1px solid var(--tp-line-strong);
+    margin: 1em 0;
+}
+
+html.neo.neo-ready.neo-theme #chat .mes_text code {
+    padding: .1em .4em;
+    border-radius: 6px;
+    background: var(--tp-field);
+    font-family: var(--tp-mono);
+    font-size: .9em;
+}
+
+html.neo.neo-ready.neo-theme #chat .mes_text pre {
+    border: 1px solid var(--tp-line);
+    border-radius: 12px;
+    background: var(--tp-bg-1) !important;
+}
+
+html.neo.neo-ready.neo-theme #chat .mes_text blockquote {
+    margin: .6em 0;
+    padding: .2em 0 .2em 1em;
+    border-left: 2px solid var(--tp-amber-line);
+    color: var(--tp-text-2);
+}
+
+html.neo.neo-ready.neo-theme #chat .mes_buttons,
+html.neo.neo-ready.neo-theme #chat .extraMesButtonsHint,
+html.neo.neo-ready.neo-theme #chat .mes_edit {
+    color: var(--tp-muted);
+}
+
+html.neo.neo-ready.neo-theme #chat .swipe_left,
+html.neo.neo-ready.neo-theme #chat .swipe_right,
+html.neo.neo-ready.neo-theme #chat .swipes-counter {
+    color: var(--tp-muted);
+}
+
+/* 输入栏 */
+html.neo.neo-ready.neo-theme #send_form {
+    border-radius: 18px !important;
+    border: 1px solid var(--tp-line-strong) !important;
+    background: var(--tp-surface) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+}
+
+html.neo.neo-ready.neo-theme #send_form:focus-within {
+    border-color: var(--tp-amber-line) !important;
+    box-shadow: 0 0 0 3px rgba(226, 160, 91, .10), 0 10px 30px rgba(0, 0, 0, .25);
+}
+
+html.neo.neo-ready.neo-theme #send_textarea {
+    color: var(--tp-text) !important;
+    background: transparent !important;
+}
+
+html.neo.neo-ready.neo-theme #send_textarea::placeholder {
+    color: var(--tp-muted);
+}
+
+html.neo.neo-ready.neo-theme #leftSendForm > *,
+html.neo.neo-ready.neo-theme #rightSendForm > *:not(#send_but):not(#mes_stop) {
+    color: var(--tp-muted) !important;
+}
+
+html.neo.neo-ready.neo-theme #send_but {
+    color: var(--tp-amber) !important;
+}
+
+html.neo.neo-ready.neo-theme .neo-chip--action {
+    border-color: var(--tp-line) !important;
+    background: var(--tp-bg-1) !important;
+    color: var(--tp-text-2) !important;
+}
+
+html.neo.neo-ready.neo-theme .neo-chip--action i {
+    color: var(--tp-amber) !important;
+}
+
+/* ---------- 抽屉与弹窗里的原版控件 ---------- */
+
+html.neo.neo-ready.neo-theme :is(#top-settings-holder, dialog.popup, #neo-apiwb) :is(h3, h4, h5) {
+    color: var(--tp-text);
+    letter-spacing: .01em;
+}
+
+html.neo.neo-ready.neo-theme :is(#top-settings-holder, dialog.popup) a:not(.menu_button) {
+    color: var(--tp-amber);
+}
+
+html.neo.neo-ready.neo-theme :is(#top-settings-holder .drawer-content, dialog.popup) :is(.text_pole, select, textarea):not(.neo-input) {
+    border: 1px solid var(--tp-line-strong) !important;
+    border-radius: 10px !important;
+    background-color: var(--tp-field) !important;
+    color: var(--tp-text) !important;
+    box-shadow: none !important;
+}
+
+html.neo.neo-ready.neo-theme :is(#top-settings-holder .drawer-content, dialog.popup) :is(.text_pole, select, textarea):not(.neo-input):focus {
+    border-color: var(--tp-amber-line) !important;
+    outline: none;
+}
+
+html.neo.neo-ready.neo-theme :is(#top-settings-holder .drawer-content, dialog.popup, #chat) .menu_button {
+    border: 1px solid var(--tp-line-strong);
+    border-radius: 10px;
+    background-color: var(--tp-field);
+    color: var(--tp-text-2);
+    filter: none;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+
+html.neo.neo-ready.neo-theme :is(#top-settings-holder .drawer-content, dialog.popup, #chat) .menu_button:hover {
+    border-color: var(--tp-amber-line);
+    background-color: var(--tp-raise);
+    color: var(--tp-text);
+}
+
+html.neo.neo-ready.neo-theme :is(#top-settings-holder .drawer-content, dialog.popup) .menu_button.active,
+html.neo.neo-ready.neo-theme :is(#top-settings-holder .drawer-content, dialog.popup) .menu_button.toggleEnabled {
+    border-color: var(--tp-amber-line);
+    background-color: var(--tp-amber-weak);
+    color: var(--tp-amber-hi);
+}
+
+html.neo.neo-ready.neo-theme dialog.popup .popup-button-ok {
+    border-color: transparent !important;
+    background-color: var(--tp-amber) !important;
+    color: var(--tp-ink) !important;
+    font-weight: 600;
+}
+
+html.neo.neo-ready.neo-theme :is(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+    accent-color: var(--tp-amber);
+}
+
+html.neo.neo-ready.neo-theme dialog.popup {
+    border: 1px solid var(--tp-line-strong) !important;
+    border-radius: 18px !important;
+    background: var(--tp-bg-1) !important;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .55) !important;
+}
+
+html.neo.neo-ready.neo-theme .inline-drawer-header {
+    color: var(--tp-text);
+}
+
+html.neo.neo-ready.neo-theme .inline-drawer {
+    border-radius: 12px;
+}
+
+/* ---------- 开屏欢迎页 ---------- */
+
+html.neo.neo-ready:not(.tp-welcome-failed) #chat > .welcomePanel {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 8px;
+    padding: 8px 0 6px;
+    border: 0 !important;
+    background: none !important;
+}
+
+html.neo.neo-ready:not(.tp-welcome-failed) .welcomePanel > .tp-hero { grid-column: 1 / -1; grid-row: 1; }
+html.neo.neo-ready:not(.tp-welcome-failed) .welcomePanel > .welcomeHeader { grid-column: 1; grid-row: 2; justify-content: flex-start; }
+html.neo.neo-ready:not(.tp-welcome-failed) .welcomePanel > .welcomeHeaderTitle { grid-column: 2; grid-row: 2; gap: 2px; justify-content: flex-end; }
+html.neo.neo-ready:not(.tp-welcome-failed) .welcomePanel > .welcomeRecent { grid-column: 1 / -1; grid-row: 3; }
+
+html.neo.neo-ready:not(.tp-welcome-failed) .welcomePanel :is(.welcomeHeaderLogo, .welcomeHeaderVersionDisplay, .welcomeShortcuts) {
+    display: none !important;
+}
+
+html.neo.neo-ready:not(.tp-welcome-failed) .welcomePanel.recentHidden > .welcomeHeader {
+    display: none;
+}
+
+html.neo.neo-ready:not(.tp-welcome-failed) .welcomePanel .welcomeHeaderTitle .mes_button {
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    color: var(--tp-muted);
+    opacity: 1;
+}
+
+html.neo.neo-ready:not(.tp-welcome-failed) .welcomePanel .welcomeHeaderTitle .mes_button:hover {
+    background: var(--tp-surface);
+    color: var(--tp-text);
+}
+
+html.neo.neo-ready:not(.tp-welcome-failed) .welcomePanel.recentHidden .welcomeHeaderTitle {
+    grid-column: 1 / -1;
+}
+
+html.neo.neo-ready:not(.tp-welcome-failed) .welcomePanel .recentChatsTitle {
+    margin: 0 2px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    color: var(--tp-muted);
+}
+
+/* 原版开屏的快捷按钮消息由品牌区替代；默认助手的红色 ST 头像换成 Taproom 标志 */
+html.neo.neo-ready.tp-welcome:not(.tp-welcome-failed) #chat > .mes[type="welcome_prompt"] {
+    display: none !important;
+}
+
+html.neo.neo-ready.tp-welcome #chat > .mes[type="assistant_message"] {
+    margin-top: 8px;
+    padding: 14px 16px 12px !important;
+    border: 1px dashed var(--tp-line-strong);
+    border-radius: 16px;
+    background: transparent;
+}
+
+html.neo.neo-ready #chat > .mes[type="assistant_message"] .avatar:has(img[src$="img/five.png"]) {
+    background: #13110f url("assets/taproom-logo-128.png") center / cover no-repeat;
+}
+
+html.neo.neo-ready #chat > .mes[type="assistant_message"] .avatar img[src$="img/five.png"] {
+    opacity: 0;
+}
+
+html.neo .tp-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 26px 2px 14px;
+}
+
+html.neo .tp-hero__brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+html.neo .tp-hero__mark {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    filter: drop-shadow(0 6px 18px rgba(226, 160, 91, .22));
+}
+
+html.neo .tp-hero__titles {
+    min-width: 0;
+}
+
+html.neo .tp-hero__title {
+    margin: 0;
+    font-family: var(--tp-serif);
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: .02em;
+    color: var(--tp-text);
+}
+
+html.neo .tp-hero__sub {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--tp-muted);
+}
+
+html.neo .tp-hero__status {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 34px;
+    padding: 0 14px 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--tp-line-strong) !important;
+    background: var(--tp-surface);
+    color: var(--tp-text-2);
+    font-size: 13px;
+}
+
+html.neo .tp-hero__status:hover {
+    border-color: var(--tp-amber-line) !important;
+    color: var(--tp-text);
+}
+
+html.neo .tp-hero__status-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.neo .tp-hero__status-caret {
+    font-size: 10px;
+    color: var(--tp-muted);
+}
+
+html.neo .tp-hero__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+html.neo .tp-hero__action {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--tp-line) !important;
+    background: var(--tp-surface);
+    color: var(--tp-text);
+    text-align: left;
+    transition: border-color .15s, background-color .15s, transform .15s;
+}
+
+html.neo .tp-hero__action:hover {
+    border-color: var(--tp-amber-line) !important;
+    background: var(--tp-field);
+}
+
+html.neo .tp-hero__action:active {
+    transform: scale(.985);
+}
+
+html.neo .tp-hero__action-icon {
+    display: inline-flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--tp-amber-weak);
+    color: var(--tp-amber);
+    font-size: 15px;
+}
+
+html.neo .tp-hero__action-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+html.neo .tp-hero__action-title {
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+html.neo .tp-hero__action-desc {
+    overflow: hidden;
+    font-size: 12.5px;
+    color: var(--tp-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.neo .tp-hero :focus-visible {
+    outline: 2px solid var(--tp-amber);
+    outline-offset: 2px;
+}
+
+/* 最近聊天卡片（原版节点） */
+html.neo.neo-ready .welcomeRecent .recentChatList {
+    gap: 8px;
+}
+
+html.neo.neo-ready .welcomeRecent .recentChatList .recentChat {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--tp-line);
+    background: var(--tp-surface);
+    transition: border-color .15s, background-color .15s;
+}
+
+html.neo.neo-ready .welcomeRecent .recentChatList .recentChat:hover {
+    border-color: var(--tp-amber-line);
+    background: var(--tp-field);
+}
+
+html.neo.neo-ready .welcomeRecent .recentChat .avatar img {
+    border-radius: 12px !important;
+}
+
+html.neo.neo-ready .welcomeRecent .recentChat .characterName {
+    color: var(--tp-text);
+}
+
+html.neo.neo-ready .welcomeRecent .recentChat .chatName,
+html.neo.neo-ready .welcomeRecent .recentChat .chatMessage {
+    color: var(--tp-text-2);
+}
+
+html.neo.neo-ready .welcomeRecent .recentChat :is(.chatDate, .chatStats) {
+    color: var(--tp-muted);
+}
+
+html.neo.neo-ready .welcomeRecent .recentChat .chatActions .menu_button {
+    width: 28px;
+    height: 28px;
+    min-height: 0;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--tp-muted);
+}
+
+html.neo.neo-ready .welcomeRecent .recentChat .chatActions .menu_button:hover {
+    background: var(--tp-raise);
+    color: var(--tp-text);
+}
+
+@media screen and (min-width: 760px) {
+    html.neo .tp-hero {
+        padding-top: 56px;
+        gap: 22px;
+    }
+    html.neo .tp-hero__mark {
+        flex-basis: 60px;
+        width: 60px;
+        height: 60px;
+    }
+    html.neo .tp-hero__title {
+        font-size: 30px;
+    }
+    html.neo .tp-hero__actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* ---------- 角色管理页 ---------- */
+
+html.neo.neo-ready #rm_characters_block #rm_button_bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0 8px;
+}
+
+html.neo.neo-ready #rm_characters_block #rm_button_bar .menu_button,
+html.neo.neo-ready #rm_characters_block #rm_button_search {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    margin: 0;
+    padding: 0;
+    border-radius: 11px;
+    font-size: 15px;
+}
+
+html.neo.neo-ready.neo-theme #rm_characters_block #rm_button_search {
+    border: 1px solid var(--tp-line-strong);
+    background: var(--tp-field);
+    color: var(--tp-text-2);
+}
+
+html.neo.neo-ready #rm_characters_block #rm_buttons_container {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+html.neo.neo-ready #rm_characters_block #character_sort_order {
+    flex: 1 1 auto;
+    height: 40px;
+    min-height: 40px;
+    margin: 0;
+}
+
+html.neo.neo-ready #rm_characters_block #form_character_search_form #character_search_bar {
+    height: 40px;
+}
+
+html.neo.neo-ready #rm_characters_block .rm_tag_controls {
+    padding: 2px 0 6px;
+}
+
+html.neo.neo-ready #rm_characters_block .rm_tag_filter .tag.actionable {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px !important;
+    border: 1px solid var(--tp-line-strong) !important;
+}
+
+html.neo.neo-ready #rm_characters_block #rm_print_characters_pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 4px 0 10px;
+    color: var(--tp-muted);
+}
+
+html.neo.neo-ready #rm_characters_block #rm_print_characters_pagination .menu_button {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 列表模式：卡片网格（网格模式 body.charListGrid 交给原版） */
+html.neo.neo-ready body:not(.charListGrid) #rm_print_characters_block {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    grid-auto-rows: min-content;
+    align-content: start;
+    gap: 10px;
+    padding: 2px 2px 16px;
+}
+
+html.neo.neo-ready body:not(.charListGrid) #rm_print_characters_block > :not(.entity_block) {
+    grid-column: 1 / -1;
+}
+
+html.neo.neo-ready body:not(.charListGrid) #rm_print_characters_block > .entity_block {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    align-items: center !important;
+    gap: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--tp-line);
+    background: var(--tp-surface);
+    transition: border-color .15s, background-color .15s;
+}
+
+html.neo.neo-ready body:not(.charListGrid) #rm_print_characters_block > .entity_block:hover {
+    border-color: var(--tp-amber-line);
+    background: var(--tp-field);
+}
+
+html.neo.neo-ready #rm_print_characters_block .entity_block .avatar,
+html.neo.neo-ready #rm_print_characters_block .entity_block .avatar img {
+    border-radius: 13px !important;
+}
+
+html.neo.neo-ready body:not(.charListGrid) #rm_print_characters_block .entity_block .avatar img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+}
+
+html.neo.neo-ready #rm_print_characters_block .ch_name {
+    color: var(--tp-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+html.neo.neo-ready #rm_print_characters_block .ch_additional_info {
+    color: var(--tp-muted);
+}
+
+html.neo.neo-ready body:not(.charListGrid) #rm_print_characters_block .ch_description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    white-space: normal !important;
+    color: var(--tp-text-2);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+html.neo.neo-ready #rm_print_characters_block .tags_inline .tag {
+    border-radius: 6px;
+    font-size: 11.5px;
+}
+
+html.neo.neo-ready #rm_print_characters_block .ch_fav_icon {
+    color: var(--tp-amber);
+}
+
+/* 抽屉页内的分隔与留白更从容 */
+html.neo.neo-ready #top-settings-holder .drawer-content hr {
+    border: 0;
+    border-top: 1px solid var(--tp-line);
+}
+
+/* 设置面板的分组标题：统一主次 */
+html.neo.neo-ready.neo-theme #neo-apiwb .neo-section-title,
+html.neo.neo-ready.neo-theme .neo-sheet .neo-section-title {
+    color: var(--tp-muted);
+    letter-spacing: .1em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.neo :is(.tp-hero__action, .recentChat, .entity_block) {
+        transition: none !important;
+    }
+}
+
+/* 修正：抽屉标题栏需完全不透明，避免底下顶栏文字透出重叠 */
+html.neo.neo-ready.neo-theme #neo-drawerhead {
+    background: var(--tp-bg-0) !important;
+}
+html.neo.neo-ready.neo-theme #neo-header {
+    background: color-mix(in srgb, var(--tp-bg-0) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+/* 首屏保留原版可交互节点，收起尚无真实对话时的生成动作。 */
+html.neo.tp-welcome #chat > .welcomePanel { overflow-anchor: none; }
+html.neo.tp-welcome:not(:has(#chat > .mes[is_user="true"])) #neo-quickbar { display: none; }
+html.neo.tp-welcome #chat:not(:has(> .mes[is_user="true"])) > .mes[type="assistant_message"]:has(.avatar img[src$="img/five.png"]) {
+    display: none !important;
+}
+html.neo.neo-ready #rm_characters_block #rm_buttons_container:empty { display: none; }
+html.neo.neo-ready #rm_characters_block #rm_button_search { flex: 0 0 40px; }
+html.neo.neo-ready #rm_characters_block #character_sort_order { min-width: 82px; width: 112px; }
+html.neo.neo-ready #rm_characters_block #rm_button_bar > .menu_button { flex: 0 0 40px; }
+html.neo.neo-ready #neo-nav { overflow-y: auto; }
+html.neo.neo-ready.neo-perf #neo-header { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+@media screen and (max-width: 759px) {
+    html.neo.tp-welcome .welcomePanel { margin-inline: 12px; width: auto; }
+    html.neo .tp-hero { padding-top: 18px; gap: 16px; }
+    html.neo .tp-hero__title { font-size: clamp(18px, 5.1vw, 24px); }
+    html.neo .tp-hero__sub { font-size: 13px; }
+    html.neo .tp-hero__brand { gap: 10px; }
+    html.neo .tp-hero__mark { width: 42px; height: 42px; flex-basis: 42px; }
+    html.neo .tp-hero__action { gap: 8px; padding: 10px; }
+    html.neo .tp-hero__action-icon { width: 30px; height: 34px; }
+    html.neo .tp-hero__action-title { font-size: 14px; }
+    html.neo.neo-ready #rm_characters_block #rm_button_bar { gap: 6px; }
+    html.neo.neo-ready #rm_characters_block #rm_buttons_container { order: 1; }
+    html.neo.neo-ready #rm_characters_block #character_sort_order { flex: 1 1 84px; }
+}
+@media screen and (max-width: 359px) {
+    html.neo .tp-hero__action-desc { display: none; }
+    html.neo.neo-ready #rm_characters_block #character_sort_order { flex-basis: 65%; }
+}
+
+/* Keep the native modal lifecycle and mute only its startup artwork. */
+html.neo.tp-starting,
+html.neo.tp-starting body,
+html.neo.tp-starting #preloader {
+    background: #13110f;
+    backdrop-filter: none;
+}
+html.neo.tp-starting dialog:has(#loader.splash-screen),
+html.neo.tp-starting #loader.splash-screen {
+    opacity: 0 !important;
+}
+html.neo.tp-starting dialog:has(#loader.splash-screen)::backdrop {
+    background: transparent !important;
+    backdrop-filter: none !important;
+}
+html.neo.tp-starting #loader.splash-screen #load-spinner {
+    transition: none;
+    animation: none;
+}
+#tp-splash {
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 1000000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: #13110f;
+    color: #f4ddba;
+    font: 38px/1.15 Georgia, 'Times New Roman', serif;
+    letter-spacing: .035em;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .35s ease-out;
+}
+html.neo.tp-starting #tp-splash { opacity: 1; }
+#tp-splash img {
+    border-radius: 24%;
+    outline: 1px solid rgba(246, 210, 139, .26);
+    outline-offset: -1px;
+    box-shadow: 0 0 44px rgba(226, 160, 91, .19);
+}
+#tp-splash::after {
+    content: '';
+    width: 144px;
+    height: 2px;
+    border-radius: 2px;
+    margin-top: 9px;
+    background: linear-gradient(90deg, transparent, #e2a05b 43%, #f6d28b 50%, #e2a05b 57%, transparent) center / 70% 100% no-repeat #47311f;
+}
+@media (prefers-reduced-motion: no-preference) {
+    html.neo:not(.neo-perf) #tp-splash img { animation: tp-breathe 2.2s ease-in-out infinite alternate; }
+    html.neo #tp-splash::after { animation: tp-glint 1.7s ease-in-out infinite alternate; }
+}
+@keyframes tp-breathe { from { opacity: .78; } to { opacity: 1; } }
+@keyframes tp-glint { from { background-position: -90% center; } to { background-position: 190% center; } }
+@media (prefers-reduced-motion: reduce) {
+    #tp-splash { transition: none; }
+}
